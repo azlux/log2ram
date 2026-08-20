@@ -70,7 +70,9 @@ sync_from_disk() {
         echo "ERROR: RAM disk for \"${HDD_LOG}/\" too small. Can't sync."
         echo -e "File(s) causing issues\n: $(du -sh -t "${TP_SIZE}" "${HDD_LOG}"/*)"
         umount -l "${RAM_LOG}"/
-        umount -l "${HDD_LOG}"/
+        if [[ -z "${HDD_STORAGE_PATH}" ]]; then
+            umount -l "${HDD_LOG}"/
+        fi
         if [[ "${NOTIFICATION}" == true ]]; then
             echo "LOG2RAM: No place on RAM for \"${HDD_LOG}/\" anymore, fallback on the disk" | ${NOTIFICATION_COMMAND}
         fi
@@ -123,7 +125,13 @@ parse_paths() {
     PATH_FIRST_PART="${i%/*}"
     PATH_LAST_PART="${i##/*/}"
     RAM_LOG="${i}"
-    HDD_LOG="${PATH_FIRST_PART}/hdd.${PATH_LAST_PART}"
+    if [[ -n "${HDD_STORAGE_PATH}" ]]; then
+        # All permanent copies live under HDD_STORAGE_PATH (e.g. another,
+        # writable partition when the original location is read-only)
+        HDD_LOG="${HDD_STORAGE_PATH%/}/hdd.${PATH_LAST_PART}"
+    else
+        HDD_LOG="${PATH_FIRST_PART}/hdd.${PATH_LAST_PART}"
+    fi
     LOG2RAM_LOG="${RAM_LOG}/${LOG_NAME}"
 }
 
@@ -136,11 +144,23 @@ start)
 
         parse_paths "${i}"
 
-        [[ -d "${HDD_LOG}" ]] || mkdir "${HDD_LOG}"
+        [[ -d "${HDD_LOG}" ]] || mkdir -p "${HDD_LOG}"
 
-        mount --bind "${RAM_LOG}"/ "${HDD_LOG}"/
-        mount --make-private "${HDD_LOG}"/
-        wait_for "${HDD_LOG}"
+        if [[ -z "${HDD_STORAGE_PATH}" ]]; then
+            # Default layout: the permanent copy IS the original directory,
+            # about to be shadowed by the RAM mount - keep it reachable
+            # through a bind mount. With HDD_STORAGE_PATH the copy is a
+            # plain directory elsewhere, no bind needed.
+            mount --bind "${RAM_LOG}"/ "${HDD_LOG}"/
+            mount --make-private "${HDD_LOG}"/
+            wait_for "${HDD_LOG}"
+        else
+            # First start after switching to HDD_STORAGE_PATH: seed the new
+            # location from the original directory so no logs are lost.
+            if [[ -z "$(ls -A "${HDD_LOG}")" ]] && [[ -n "$(ls -A "${RAM_LOG}")" ]]; then
+                cp -a "${RAM_LOG}"/. "${HDD_LOG}"/
+            fi
+        fi
 
         if [[ "${ZL2R}" == true ]]; then
             create_zram_log_drive
@@ -162,7 +182,9 @@ stop)
         #ZRAM_LOG=$(awk '$2 == "/var/log" {print $1}' /proc/mounts)
         #ZRAM_LOG=$(echo ${ZRAM_LOG} | grep -o -E '[0-9]+')
         umount -l "${RAM_LOG}"/
-        umount -l "${HDD_LOG}"/
+        if [[ -z "${HDD_STORAGE_PATH}" ]]; then
+            umount -l "${HDD_LOG}"/
+        fi
         # Unsure as even with Root permision denied
         #echo ${ZRAM_LOG} > /sys/class/zram-control/hot_remove
     done
