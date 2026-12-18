@@ -39,6 +39,7 @@ mkdir "${DESTDIR}/DEBIAN" "${OUTDIR}"
 cp "${STARTDIR}/debian/"* "${DESTDIR}/DEBIAN/"
 
 # Set version
-sed -i "s/VERSION-TO-REPLACE/${new}/" "${DESTDIR}/DEBIAN/control"
+new_without_v="${new#v}"
+sed -i "s/VERSION-TO-REPLACE/${new_without_v}/" "${DESTDIR}/DEBIAN/control"
 
 dpkg-deb --build "${DESTDIR}" "${OUTDIR}"
