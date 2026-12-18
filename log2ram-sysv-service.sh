@@ -26,10 +26,10 @@ LOG2RAM_CONFIG=/etc/log2ram.conf
 
 # Source function library.
 if [[ -f /etc/init.d/functions ]]; then
-    # shellcheck disable=SC1091
+    # shellcheck source=/dev/null
     . /etc/init.d/functions
 elif [[ -f /etc/rc.d/init.d/functions ]]; then
-    # shellcheck disable=SC1091
+    # shellcheck source=/dev/null
     . /etc/rc.d/init.d/functions
 fi
 

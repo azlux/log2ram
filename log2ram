@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# shellcheck disable=SC1091
+# shellcheck source=log2ram.conf
 . /etc/log2ram.conf
 
 if [[ -z "${PATH_DISK}" ]]; then
