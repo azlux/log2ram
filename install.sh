@@ -40,7 +40,7 @@ rm -rf /var/log.hdd
 rm -rf /var/hdd.log
 
 # Include config to check if size is enought (See below)
-# shellcheck disable=SC1091
+# shellcheck source=log2ram.conf
 . /etc/log2ram.conf
 
 # Validates that the SIZE variable is defined in the log2ram configuration file.
