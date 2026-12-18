@@ -212,5 +212,5 @@ You can add the `--purge` argument to remove Log2Ram config files as well.
 ### Manually
 
 ```bash
-chmod +x /usr/local/bin/uninstall-log2ram.sh && sudo /usr/local/bin/uninstall-log2ram.sh
+sudo bash /usr/local/bin/uninstall-log2ram.sh
 ```
