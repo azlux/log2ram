@@ -76,9 +76,12 @@ sync)
     fi
     ;;
 status)
-    cat /proc/mounts | grep -w log2ram >/dev/null && { echo -ne "log2ram is running\n"; }
-    cat /proc/mounts | grep -w log2ram >/dev/null || { echo -ne "log2ram is NOT running\n"; }
-    exit $?
+    if grep -qw log2ram /proc/mounts; then
+        echo "log2ram is running"
+    else
+        echo "log2ram is NOT running"
+        exit 3
+    fi
     ;;
 restart)
     $0 stop && sleep 1 && $0 start
