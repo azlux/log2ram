@@ -43,4 +43,5 @@ cp "${STARTDIR}/debian/"* "${DESTDIR}/DEBIAN/"
 new_without_v="${new#v}"
 sed -i "s/VERSION-TO-REPLACE/${new_without_v}/" "${DESTDIR}/DEBIAN/control"
 
-dpkg-deb --build "${DESTDIR}" "${OUTDIR}"
+# The files must belong to root no matter who builds the package
+dpkg-deb --root-owner-group --build "${DESTDIR}" "${OUTDIR}"
