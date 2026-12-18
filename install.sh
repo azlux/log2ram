@@ -14,6 +14,14 @@ if systemctl -q is-active log2ram; then
     exit 1
 fi
 
+# These get removed below. While mounted they hold the logs on the disk.
+for dir in /var/log.hdd /var/hdd.log; do
+    if findmnt --mountpoint "${dir}" >/dev/null; then
+        echo "ERROR: ${dir} is still mounted. Please stop log2ram or reboot first."
+        exit 1
+    fi
+done
+
 # log2ram
 mkdir -p /usr/local/bin/
 install -m 644 log2ram.service /etc/systemd/system/log2ram.service
