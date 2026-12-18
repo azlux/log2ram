@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
 if [[ "$(id -u)" -ne 0 ]]; then
     echo "You need to be ROOT (sudo can be used)"
     exit 1
@@ -23,7 +27,9 @@ if [[ ! -f /etc/log2ram.conf ]]; then
     install -m 644 log2ram.conf /etc/log2ram.conf
 fi
 
-systemctl enable log2ram.service log2ram-daily.timer
+# A system without systemd still gets the files
+systemctl enable log2ram.service log2ram-daily.timer ||
+    echo "WARNING: Could not enable log2ram.service and log2ram-daily.timer"
 
 # logrotate
 if [[ -d /etc/logrotate.d ]]; then
@@ -40,12 +46,15 @@ rm -rf /var/log.hdd
 rm -rf /var/hdd.log
 
 # Include config to check if size is enought (See below)
+# An existing config was not written with errexit and nounset in mind
+set +eu
 # shellcheck source=log2ram.conf
 . /etc/log2ram.conf
+set -eu
 
 # Validates that the SIZE variable is defined in the log2ram configuration file.
 # Exits with an error message if the SIZE variable is not set, preventing further installation.
-if [[ -z "${SIZE}" ]]; then
+if [[ -z "${SIZE:-}" ]]; then
     echo "ERROR: SIZE variable is not defined in /etc/log2ram.conf"
     exit 1
 fi
@@ -62,7 +71,7 @@ fi
 if [[ -n "${du_output}" ]]; then
     echo 'WARNING: Variable SIZE in /etc/log2ram.conf is too small to store the /var/log!'
     echo -n 'Actual size of /var/log is:'
-    du -sh /var/log
+    du -sh /var/log || true
     echo -e '\nPlease increase SIZE in /etc/log2ram.conf to avoid issues'
 fi
 
