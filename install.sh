@@ -68,11 +68,9 @@ if [[ -z "${SIZE:-}" ]]; then
 fi
 
 # Checks if the size of /var/log exceeds the specified SIZE threshold
-# Returns an error if the size check fails or if the directory cannot be measured
-# Exits the script with an error message if du command encounters issues
+# Everything is installed at this point, so a failed check is only a warning
 if ! du_output=$(du -sh -t "${SIZE}" /var/log 2>/dev/null); then
-    echo "ERROR: Failed to check size of /var/log"
-    exit 1
+    echo "WARNING: Failed to check size of /var/log"
 fi
 
 # Check if var SIZE is sufficient and show a warning when too small
