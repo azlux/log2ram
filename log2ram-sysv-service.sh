@@ -14,8 +14,6 @@
 # Short-Description: Provides ramdrive for system logging
 ### END INIT INFO
 
-# Init start
-START=06
 PATH="/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin"
 LOG2RAM_SCRIPT=/usr/bin/log2ram
 LOG2RAM_CONFIG=/etc/log2ram.conf
