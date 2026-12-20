@@ -76,7 +76,8 @@ sync)
     fi
     ;;
 status)
-    if grep -qw log2ram /proc/mounts; then
+    # The hdd bind mount is there with tmpfs and with zram
+    if grep -qE '^[^ ]+ [^ ]*/hdd\.[^/ ]+ ' /proc/mounts; then
         echo "log2ram is running"
     else
         echo "log2ram is NOT running"
