@@ -179,7 +179,7 @@ SystemMaxUse=20M
 journalctl --vacuum-size=32M
 ```
 
-This should be set to a value smaller than the size of the RAM volume; for example, half of it could be fine. When it is not set at all, journald keeps only 10% of the RAM volume (12.8M with the default `SIZE=128M`) and removes the logs of older boots sooner. Then, apply the new setting:
+This should be set to a value smaller than the size of the RAM volume; for example, half of it could be fine. When it is not set at all, journald keeps only 10% of the RAM volume (12.8M with the default `SIZE=128M`) and removes the logs of older boots sooner. journald also keeps at most 100 journal files by default (`SystemMaxFiles`). Log2Ram rotates the journal at every sync, so after some weeks the oldest files are removed whatever their size; raise `SystemMaxFiles` to keep more. Then, apply the new setting:
 
 ```bash
 sudo systemctl restart systemd-journald
