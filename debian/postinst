@@ -2,7 +2,10 @@
 
 set -euo pipefail
 
-systemctl daemon-reload
+# Nothing to reload when systemd isn't running (chroot, container, image build)
+if [[ -d /run/systemd/system ]]; then
+    systemctl daemon-reload
+fi
 systemctl enable log2ram.service log2ram-daily.timer
 
 rm -f /etc/cron.daily/log2ram

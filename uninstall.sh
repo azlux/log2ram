@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+set -euo pipefail
+
 if [[ "$(id -u)" -ne 0 ]]; then
     echo "You need to be ROOT (sudo can be used)"
     exit 1
@@ -12,8 +14,15 @@ fi
 
 echo "Not apt installed. Remove will continue with this script..."
 
-systemctl stop log2ram.service log2ram-daily.timer
-systemctl disable log2ram.service log2ram-daily.timer
+systemctl stop log2ram.service log2ram-daily.timer || true
+
+# This gets removed below. While mounted it holds the logs on the disk.
+if findmnt --mountpoint /var/hdd.log >/dev/null; then
+    echo "ERROR: /var/hdd.log is still mounted, log2ram did not stop. Nothing was removed."
+    exit 1
+fi
+
+systemctl disable log2ram.service log2ram-daily.timer || true
 
 rm -rf /etc/systemd/system/log2ram*
 rm -f /usr/local/bin/log2ram

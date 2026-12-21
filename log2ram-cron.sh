@@ -19,7 +19,8 @@ if [[ ! -x "${LOG2RAM_SCRIPT}" ]]; then
     exit 1
 fi
 
-if ! grep -w log2ram /proc/mounts >/dev/null; then
+# The hdd bind mount is there with tmpfs and with zram
+if ! grep -qE '^[^ ]+ [^ ]*/hdd\.[^/ ]+ ' /proc/mounts; then
     echo "log2ram is NOT running"
     exit 1
 fi

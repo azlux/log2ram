@@ -3,6 +3,9 @@
 systemctl -q is-active log2ram.service && systemctl stop log2ram.service
 systemctl -q is-active log2ram-daily.timer && systemctl stop log2ram-daily.timer
 
-rm -rf /var/hdd.log
+# While mounted it holds the logs on the disk
+if ! findmnt --mountpoint /var/hdd.log >/dev/null; then
+    rm -rf /var/hdd.log
+fi
 
 exit 0

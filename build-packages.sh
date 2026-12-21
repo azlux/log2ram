@@ -14,8 +14,9 @@ repo="azlux/log2ram"
 api=$(curl -sSfL --compressed "https://api.github.com/repos/${repo}/releases" | jq ".[0]")
 new=$(echo "${api}" | grep -Po '"tag_name": "\K.*?(?=")')
 
-if [[ -z "${new}" ]]; then
-    echo "Error: Failed to fetch release version from GitHub."
+# The tag ends up in a sed expression and in the package version
+if [[ ! "${new}" =~ ^v?[0-9][0-9A-Za-z.+~-]*$ ]]; then
+    echo "Error: Failed to fetch a valid release version from GitHub."
     exit 1
 fi
 
@@ -42,4 +43,5 @@ cp "${STARTDIR}/debian/"* "${DESTDIR}/DEBIAN/"
 new_without_v="${new#v}"
 sed -i "s/VERSION-TO-REPLACE/${new_without_v}/" "${DESTDIR}/DEBIAN/control"
 
-dpkg-deb --build "${DESTDIR}" "${OUTDIR}"
+# The files must belong to root no matter who builds the package
+dpkg-deb --root-owner-group --build "${DESTDIR}" "${OUTDIR}"
