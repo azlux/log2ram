@@ -112,6 +112,30 @@ You need to stop Log2Ram (`systemctl stop log2ram`) and execute the [installatio
 
 ## Customization
 
+### Local configuration overrides
+
+To keep local settings separate from the package defaults, create a directory
+named `/etc/log2ram.d/` and add files ending in `.conf`. For example,
+to override only the RAM disk size, create `/etc/log2ram.d/90-local.conf`:
+
+```bash
+SIZE=256M
+```
+
+The default `/etc/log2ram.conf` ends by sourcing
+`/etc/log2ram.d/*.conf` in Bash filename order. Later assignments override
+earlier ones. Use distinct two-digit prefixes such as `10-` and `90-` to keep
+the order consistent across locales. If the directory is missing or empty,
+only the main file is used.
+
+If a drop-in returns a non-zero status, Log2Ram and the installer warn and
+continue with any settings already applied. This lets log synchronization
+proceed even when a file ends with a false condition. Changes to `SIZE` take
+effect the next time Log2Ram starts.
+
+These files run as Bash code with root privileges. Make sure only root can
+modify the directory and its files.
+
 ### Variables
 
 In the file `/etc/log2ram.conf`, there are nine variables:
